@@ -25,6 +25,8 @@ test('login validation, bad credentials and session survives reload', async ({ p
   await page.getByLabel('Password').fill('Demo#Pass123');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByTestId('whoami')).toHaveText('Raj Rep');
+  await expect(page.getByTestId('lead-count')).not.toHaveText('…');
+  await expect(page.getByTestId('opp-count')).not.toHaveText('…');
   await page.screenshot({ path: `${SHOTS}/rep-dashboard.png`, fullPage: true });
   await page.reload(); // refresh cookie must keep the session (cookie Path regression)
   await expect(page.getByTestId('whoami')).toHaveText('Raj Rep');

@@ -81,10 +81,10 @@ await ctx2.close();
 
 await nav('Pipeline');
 await cap('Pipeline Kanban. Drag cards or use the keyboard-friendly Move-to menu. The SERVER decides which moves are valid.', 4500);
-await page.getByLabel('Move to').selectOption({ label: 'Closed Won' });
+await page.getByTestId('col-Qualified').getByLabel('Move to').selectOption({ label: 'Closed Won' });
 await alertOf().waitFor();
 await cap('Qualified -> Closed Won is rejected by the backend (422 invalid_transition).', 4500);
-await page.getByLabel('Move to').selectOption({ label: 'Proposal' }); await sleep(1500);
+await page.getByTestId('col-Qualified').getByLabel('Move to').selectOption({ label: 'Proposal' }); await sleep(1500);
 await cap('Qualified -> Proposal is allowed and recorded in stage history.', 3500);
 await page.getByRole('link', { name: 'Initech platform deal' }).click(); await sleep(1500);
 await cap('Opportunity detail: team of collaborating reps, stage history, activity timeline.', 5000);

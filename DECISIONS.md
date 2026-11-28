@@ -9,3 +9,7 @@
 8. **Visibility = role scope + ownership + team hierarchy + record shares + opportunity-team membership**, compiled into one SQL fragment used by every read path (list/search/count/export/timeline/analytics).
 9. **Optimistic concurrency**: `version` column, `If-Match`/body version, 409 on mismatch.
 10. **Express in TypeScript (tsx runner, vitest+supertest), zod validation.**
+11. **Automation queue = Postgres rows (SKIP LOCKED), not BullMQ/Redis.** Executions are written in the same transaction as the triggering change (outbox), so there is no dual-write gap. Trade-off: throughput ceiling and polling latency (2 s); BullMQ requirement from the handbook is therefore NOT met (needs evaluator approval).
+12. **Reporting columns maintained by trigger (migration 003)** after a measured regression with an aggregate-join query (INC-5).
+13. **Sandbox integrations** are DB-backed adapters, labelled `mock` in API and UI.
+14. **Demo video is WebM**: the available ffmpeg has no H.264/MP4 muxer.

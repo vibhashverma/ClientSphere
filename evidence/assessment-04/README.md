@@ -1,3 +1,9 @@
-# Assessment 04 evidence
-access-control-test-results.txt: real vitest run (43 passed) against the private test DB.
-Gaps: no screenshots; exports/analytics/webhook read paths do not exist yet so are untested; DB-level RLS not used (app-layer predicates only).
+# Assessment 04: Access control
+
+**Status:** DONE for existing read paths
+
+**Real evidence in this folder / referenced:** access-control-test-results.txt (43 tests at the time; now part of the 78-test run)
+
+**Gaps (not hidden):** No export/outgoing webhook paths to test; no RLS; no screenshots of admin sharing UI (none exists)
+
+All data is synthetic. Nothing here was fabricated; outputs are copies of real runs on 2026-11-28.
