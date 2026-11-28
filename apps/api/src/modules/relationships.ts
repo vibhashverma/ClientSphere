@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import crypto from 'node:crypto';
+import { emitEvent } from './automation.js';
 import { z } from 'zod';
 import { pool, tx } from '../db/pool.js';
 import { conflict, forbidden, notFound, badRequest, HttpError } from '../http/errors.js';
@@ -125,6 +127,7 @@ oppExtras.post('/transition', wrap(async (req, res) => {
     const u = await c.query('UPDATE opportunities SET stage_id=$2, version=version+1, updated_at=now() WHERE id=$1 RETURNING *', [opp.id, b.to_stage_id]);
     await c.query('INSERT INTO opportunity_stage_history(organization_id, opportunity_id, from_stage_id, to_stage_id, changed_by) VALUES ($1,$2,$3,$4,$5)', [a.orgId, opp.id, opp.stage_id, b.to_stage_id, a.id]);
     await audit(c, a, 'opportunity', opp.id as string, 'stage_change', { from: opp.stage_id, to: b.to_stage_id }, req.id);
+    await emitEvent(c, a.orgId, 'opportunity.stage_changed', 'opportunity', opp.id as string, crypto.randomUUID(), 0);
     return u.rows[0];
   });
   const hidden = await hiddenFields(pool, a, 'opportunity');

@@ -15,7 +15,8 @@ export async function seedDemo(): Promise<Seeded> {
     await c.query('BEGIN');
     await c.query(`TRUNCATE organizations, users, refresh_tokens, teams, team_members, companies, contacts, contact_companies, leads, pipelines, pipeline_stages,
       stage_transitions, opportunities, opportunity_team_members, opportunity_stage_history, activities, record_shares, field_restrictions, custom_field_definitions,
-      custom_field_values, audit_logs, sensitive_access_logs, idempotency_keys CASCADE`);
+      custom_field_values, audit_logs, sensitive_access_logs, idempotency_keys, imports, import_rows, import_errors, merge_history, automation_rules,
+      automation_executions, consent_records, integration_connections, email_outbox, calendar_events, webhook_events, lead_capture_submissions, notifications CASCADE`);
     for (const [key, name] of [['acme', 'Acme Corp (synthetic)'], ['globex', 'Globex Inc (synthetic)']]) ids['org_' + key] = await one('INSERT INTO organizations(name, slug) VALUES ($1,$2) RETURNING id', [name, key]);
     const user = async (key: string, org: string, email: string, name: string, role: string) => { ids[key] = await one('INSERT INTO users(organization_id,email,full_name,password_hash,role) VALUES ($1,$2,$3,$4,$5) RETURNING id', [ids['org_' + org], email, name, hash, role]); };
     await user('admin', 'acme', 'admin@acme.test', 'Ada Admin', 'admin');

@@ -1,0 +1,79 @@
+
+ RUN  v2.1.9 c:/Users/hp/Desktop/ClientSphere/apps/api
+
+ ✓ tests/workflows.test.ts (25 tests) 34906ms
+   ✓ lead assignment and conversion > reps cannot assign; manager assigns within scope and the new owner is notified 1633ms
+   ✓ lead assignment and conversion > convert creates contact+company+link+opportunity once; second attempt is rejected 1464ms
+   ✓ lead assignment and conversion > concurrent double-click convert creates exactly one contact 1409ms
+   ✓ lead assignment and conversion > convert onto an existing contact the caller cannot see is refused without leaking it 1218ms
+   ✓ merge > merging contacts moves links/opportunities/activities with no duplicate or orphan rows and keeps one primary 1408ms
+   ✓ merge > opposite concurrent merges (A<-B and B<-A) do not deadlock and leave exactly one survivor 2047ms
+   ✓ merge > cannot merge records the caller cannot write 1399ms
+   ✓ imports (real FastAPI process) > previews with line-numbered errors, flags existing duplicates, commits once 1410ms
+   ✓ imports (real FastAPI process) > concurrent commits of one import create rows once 1585ms
+   ✓ imports (real FastAPI process) > rejects unusable files and non-import roles 1462ms
+   ✓ analytics applies visibility before calling FastAPI > rep forecast only covers own/collaborated deals; manager sees team; support denied 1973ms
+   ✓ automation engine > trigger + condition + actions run once and are recorded 1113ms
+   ✓ automation engine > duplicate delivery of the same event creates one execution 1144ms
+   ✓ automation engine > a rule that triggers itself is stopped by the loop guard 1645ms
+   ✓ automation engine > two rules that trigger each other are cut by the cycle guard (bounded executions) 1477ms
+   ✓ automation engine > delayed follow-up waits, then resumes after its due time without repeating earlier steps 1231ms
+   ✓ automation engine > failing actions retry with backoff, end as dead, and an admin can requeue 1484ms
+   ✓ automation engine > concurrent workers never double-run an execution 1260ms
+   ✓ automation engine > recovers executions stranded by a crashed worker (expired lock) 1195ms
+   ✓ automation engine > only admins manage rules; invalid actions are rejected 1057ms
+   ✓ integrations (sandbox/mock adapters) > lead capture: auth, validation, idempotency, consent record, rate limit 1495ms
+   ✓ integrations (sandbox/mock adapters) > a captured lead lands in the key owner organization only 1144ms
+   ✓ integrations (sandbox/mock adapters) > telephony webhook > verifies signature + replay window, logs a call on the matching contact once 1234ms
+   ✓ integrations (sandbox/mock adapters) > email sandbox honours consent and is idempotent; calendar rejects overlaps 1308ms
+   ✓ integrations (sandbox/mock adapters) > integration status is admin-only and flags mocks 1107ms
+ ✓ tests/access-control.test.ts (43 tests) 49139ms
+   ✓ authentication > rejects bad credentials with a generic error and no stack 1467ms
+   ✓ authentication > requires a token 1257ms
+   ✓ authentication > rejects malformed json safely 1062ms
+   ✓ authentication > rotates refresh tokens and revokes the family on reuse 1199ms
+   ✓ authentication > disabled users lose access immediately 1300ms
+   ✓ tenant isolation > never returns another organization's records, even to an admin 1172ms
+   ✓ tenant isolation > ignores a forged organization_id in the body (strict schema) 1348ms
+   ✓ tenant isolation > cannot reference another tenant's owner 1477ms
+   ✓ tenant isolation > same email may exist in two tenants 1502ms
+   ✓ ownership, team scope and IDOR > rep sees own + collaborated records only 1632ms
+   ✓ ownership, team scope and IDOR > direct fetch of another team's record by id returns 404 (no existence leak) 1767ms
+   ✓ ownership, team scope and IDOR > rep cannot modify or delete another rep's record 997ms
+   ✓ ownership, team scope and IDOR > rep cannot assign ownership to someone else (forged owner_id) 1095ms
+   ✓ ownership, team scope and IDOR > manager sees her team, not the other team 941ms
+   ✓ ownership, team scope and IDOR > manager cannot reassign to someone outside her team scope 1120ms
+   ✓ ownership, team scope and IDOR > support cannot read leads or opportunities at all 989ms
+   ✓ ownership, team scope and IDOR > support cannot modify contacts 886ms
+   ✓ ownership, team scope and IDOR > malformed ids are a 400, not a 500 868ms
+   ✓ opportunity team visibility (capstone) > collaborator sees the opportunity and indirectly its contact/company; removal revokes access 1197ms
+   ✓ opportunity team visibility (capstone) > collaborator cannot manage the team; owner cannot add the same member twice 1235ms
+   ✓ opportunity team visibility (capstone) > activity timeline follows parent visibility 1215ms
+   ✓ sharing rules > share grants read, revoke removes it, and every step is audited 1020ms
+   ✓ sharing rules > a manager cannot share records outside her scope 1074ms
+   ✓ field restrictions and sensitive access audit > support never receives restricted contact fields on detail or list 1099ms
+   ✓ field restrictions and sensitive access audit > restricted fields cannot be written either 825ms
+   ✓ field restrictions and sensitive access audit > marketing does not receive opportunity amount; rep does 910ms
+   ✓ field restrictions and sensitive access audit > disclosure of sensitive fields is logged, hidden fields are not 1113ms
+   ✓ field restrictions and sensitive access audit > admin audit endpoints are admin-only 1019ms
+   ✓ relationship integrity > a contact can belong to several companies but only one is primary 909ms
+   ✓ relationship integrity > the database itself rejects two primary companies 1016ms
+   ✓ relationship integrity > concurrent "make primary" requests leave exactly one primary and no duplicate link rows 1807ms
+   ✓ relationship integrity > cannot link a company the caller cannot see, or link in another tenant 948ms
+   ✓ relationship integrity > unlink works and is audited; unknown link is 404 1131ms
+   ✓ relationship integrity > duplicate contact email in one org is rejected (409) without leaking the existing id 1244ms
+   ✓ relationship integrity > concurrent creates of the same email yield exactly one row 1135ms
+   ✓ relationship integrity > archiving a contact keeps its links (no orphans) and hides it from lists 1022ms
+   ✓ pipeline transitions and concurrency > valid transition succeeds and writes history 1088ms
+   ✓ pipeline transitions and concurrency > skipping straight to Closed Won is rejected server-side 1009ms
+   ✓ pipeline transitions and concurrency > stale version is a 409 conflict, not a lost update 998ms
+   ✓ pipeline transitions and concurrency > simultaneous edits with the same version: exactly one wins 1079ms
+   ✓ pipeline transitions and concurrency > amount must be an exact decimal string 1026ms
+   ✓ pipeline transitions and concurrency > cannot attach a contact the caller cannot see to a new opportunity 992ms
+   ✓ listing > paginates, searches safely and rejects bad sort fields silently 940ms
+
+ Test Files  2 passed (2)
+      Tests  68 passed (68)
+   Start at  12:55:18
+   Duration  92.10s (transform 635ms, setup 0ms, collect 3.44s, tests 84.04s, environment 1ms, prepare 548ms)
+

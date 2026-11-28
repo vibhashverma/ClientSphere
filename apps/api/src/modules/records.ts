@@ -5,9 +5,10 @@ import { pool, tx, type Db } from '../db/pool.js';
 import { badRequest, conflict, forbidden, notFound, HttpError } from '../http/errors.js';
 import { Params, TABLE, visible, reassignRule, WRITE_ROLES, type Actor, type Entity } from '../policies/visibility.js';
 import { hiddenFields, sensitiveShown, strip, SENSITIVE } from '../policies/fields.js';
-
-type Handler = (req: Request, res: Response) => Promise<unknown>;
-export const wrap = (fn: Handler): RequestHandler => (req, res, next) => { fn(req, res).catch(next); };
+import crypto from 'node:crypto';
+import { emitEvent, type EventName } from './automation.js';
+import { audit, mapDbError, wrap } from './common.js';
+export { audit, mapDbError, wrap };
 
 // ---------- normalization (deterministic; mirrors the Python lead-processing rules) ----------
 export const normEmail = (v: string) => v.trim().toLowerCase();
@@ -57,11 +58,6 @@ export const DEFS: Record<Entity, EntityDef> = {
 };
 
 // ---------- shared helpers ----------
-export async function audit(c: Db, a: Actor, entity: string, recordId: string | null, action: string, changes: unknown, reqId: string) {
-  await c.query('INSERT INTO audit_logs(organization_id, actor_id, entity, record_id, action, changes, request_id) VALUES ($1,$2,$3,$4,$5,$6,$7)',
-    [a.orgId, a.id, entity, recordId, action, changes ? JSON.stringify(changes) : null, reqId]);
-}
-
 export async function logSensitive(c: Db, a: Actor, entity: Entity, recordId: string | null, hidden: Set<string>, channel: string, reqId: string, rowCount = 1) {
   const fields = sensitiveShown(entity, hidden);
   if (!fields.length || rowCount === 0) return;
@@ -90,18 +86,6 @@ async function assertRefVisible(c: Db, a: Actor, entity: Entity, id: string | nu
   const w = visible(a, entity, 't', p);
   const r = await c.query(`SELECT 1 FROM ${TABLE[entity]} t WHERE t.id = ${p.add(id)} AND ${w}`, p.values);
   if (!r.rowCount) throw badRequest(`Referenced ${entity} not found`);
-}
-
-export function mapDbError(e: unknown): never {
-  const err = e as { code?: string; constraint?: string };
-  if (err.code === '23505') {
-    if (err.constraint === 'contacts_email_uq') throw conflict('duplicate_contact', 'A contact with this email already exists');
-    if (err.constraint === 'companies_domain_uq') throw conflict('duplicate_company', 'A company with this domain already exists');
-    throw conflict('duplicate', 'Record already exists');
-  }
-  if (err.code === '23503') throw badRequest('Referenced record does not exist');
-  if (err.code === '23514') throw badRequest('Value violates a data rule');
-  throw e;
 }
 
 function escapeLike(s: string) { return s.replace(/[\\%_]/g, (m) => '\\' + m); }
@@ -178,6 +162,7 @@ export function recordRouter(entity: Entity) {
       const rec = ins.rows[0];
       if (entity === 'opportunity') await c.query('INSERT INTO opportunity_stage_history(organization_id, opportunity_id, from_stage_id, to_stage_id, changed_by) VALUES ($1,$2,NULL,$3,$4)', [a.orgId, rec.id, rec.stage_id, a.id]);
       await audit(c, a, entity, rec.id, 'create', null, req.id);
+      if (entity !== 'company') await emitEvent(c, a.orgId, `${entity}.created` as EventName, entity, rec.id, crypto.randomUUID(), 0);
       return rec;
     });
     res.status(201).json({ data: strip(row, hidden) });
@@ -203,6 +188,7 @@ export function recordRouter(entity: Entity) {
       const upd = await c.query(`UPDATE ${TABLE[entity]} SET ${cols.map((k, i) => `${k}=$${i + 3}`).join(',')}, version=version+1, updated_at=now() WHERE id=$1 AND organization_id=$2 RETURNING *`,
         [before.id, a.orgId, ...cols.map((k) => patch[k] ?? null)]).catch(mapDbError);
       await audit(c, a, entity, before.id as string, 'update', diff(before, patch, entity), req.id);
+      if (entity === 'lead') await emitEvent(c, a.orgId, 'lead.updated', 'lead', before.id as string, crypto.randomUUID(), 0);
       return upd.rows[0];
     });
     res.json({ data: strip(row, hidden) });

@@ -8,13 +8,16 @@ import { recordRouter } from './modules/records.js';
 import { companyContacts, contactCompanies, oppExtras } from './modules/relationships.js';
 import { activitiesRouter } from './modules/activities.js';
 import { adminRouter } from './modules/admin.js';
+import { analyticsRouter, importsRouter, leadActions, mergeRouter, pipelinesRouter } from './modules/workflows.js';
+import { automationRouter } from './modules/automation.js';
+import { integrationsPublic, integrationsRouter } from './modules/integrations.js';
 
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.use(requestId, accessLog);
   app.use((_req, res, next) => { res.setHeader('x-content-type-options', 'nosniff'); res.setHeader('cache-control', 'no-store'); next(); });
-  app.use(express.json({ limit: '256kb' }));
+  app.use(express.json({ limit: '256kb', verify: (req, _res, buf) => { (req as express.Request).rawBody = buf; } }));
   app.use(cookieParser());
 
   app.get('/health', (_req, res) => { res.json({ status: 'ok' }); });
@@ -24,10 +27,19 @@ export function createApp() {
 
   const v1 = express.Router();
   v1.use('/auth', authRouter);
+  v1.use('/public', integrationsPublic);
   v1.use(authenticate);
   v1.use('/contacts/:id/companies', contactCompanies);
   v1.use('/companies/:id/contacts', companyContacts);
   v1.use('/opportunities/:id', oppExtras);
+  v1.use('/leads/:id', leadActions);
+  v1.use('/contacts/:id/merge', mergeRouter('contact'));
+  v1.use('/companies/:id/merge', mergeRouter('company'));
+  v1.use('/pipelines', pipelinesRouter);
+  v1.use('/analytics', analyticsRouter);
+  v1.use('/imports', importsRouter);
+  v1.use('/automation', automationRouter);
+  v1.use('/integrations', integrationsRouter);
   v1.use('/contacts', recordRouter('contact'));
   v1.use('/companies', recordRouter('company'));
   v1.use('/leads', recordRouter('lead'));
