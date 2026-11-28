@@ -1,0 +1,72 @@
+{
+ "summary": {
+  "total_rows": 7,
+  "valid_rows": 3,
+  "invalid_rows": 3,
+  "in_file_duplicates": 1,
+  "error_count": 3
+ },
+ "errors": [
+  {
+   "line": 5,
+   "field": "last_name",
+   "message": "Required"
+  },
+  {
+   "line": 6,
+   "field": "email",
+   "message": "invalid email address"
+  },
+  {
+   "line": 7,
+   "field": "phone",
+   "message": "invalid phone number"
+  }
+ ],
+ "duplicates_in_file": [
+  {
+   "line": 3,
+   "duplicate_of_line": 2,
+   "email": "alice@initech.test",
+   "phone": null
+  }
+ ],
+ "valid": [
+  {
+   "first_name": "Alice",
+   "last_name": "Nguyen",
+   "email": "alice@initech.test",
+   "phone": "+15551230001",
+   "company": "Initech Inc.",
+   "company_key": "initech",
+   "domain": "initech.test",
+   "title": "VP Engineering",
+   "source": "referral",
+   "line": 2
+  },
+  {
+   "first_name": "Bob",
+   "last_name": "Okafor",
+   "email": "bob@hooli.test",
+   "phone": "5551230002",
+   "company": "Hooli",
+   "company_key": "hooli",
+   "domain": "hooli.test",
+   "title": "CTO",
+   "source": "event",
+   "line": 4
+  },
+  {
+   "first_name": "Finn",
+   "last_name": "Rowe",
+   "email": "finn@gmail.com",
+   "phone": null,
+   "company": null,
+   "company_key": null,
+   "domain": "gmail.com",
+   "title": "Intern",
+   "source": "import",
+   "line": 8
+  }
+ ]
+}

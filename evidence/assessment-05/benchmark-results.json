@@ -1,0 +1,10 @@
+{
+ "rows": 10000,
+ "valid": 9801,
+ "in_file_duplicates_found": 199,
+ "planted_duplicates": 199,
+ "parse_s": 0.679,
+ "dedupe_s": 3.101,
+ "score_s": 0.234,
+ "candidates": 25268
+}

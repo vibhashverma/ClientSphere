@@ -1,0 +1,8 @@
+First Name,Last Name,E-mail,Phone Number,Company Name,Job Title,Lead Source
+alice,NGUYEN,Alice@Initech.test,+1 (555) 123-0001,Initech Inc.,VP Engineering,referral
+Alicia,Nguyen,alice@initech.test,,Initech,,web
+Bob,Okafor,bob@hooli.test,555-123-0002,Hooli,CTO,event
+Carl,,carl@x.test,,X Co,,web
+Dee,Lee,not-an-email,,Lee LLC,,web
+Eve,Stone,,abc,Stone Ltd,,web
+Finn,Rowe,finn@gmail.com,,,Intern,import
