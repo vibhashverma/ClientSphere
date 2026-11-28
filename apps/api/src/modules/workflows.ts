@@ -159,10 +159,9 @@ async function pipelineInput(req: import('express').Request) {
   const stages = (await pool.query('SELECT id, name, position, probability, is_won, is_lost FROM pipeline_stages WHERE pipeline_id=$1 ORDER BY position', [pl.id])).rows;
   const p = new Params(); const w = visible(a, 'opportunity', 'o', p);
   const rows = (await pool.query(
-    `SELECT o.id, o.stage_id, o.amount, o.created_at, o.expected_close_date, s.is_won, s.is_lost, s.position,
-       (SELECT max(ps.position) FROM opportunity_stage_history h JOIN pipeline_stages ps ON ps.id=h.to_stage_id WHERE h.opportunity_id=o.id) AS max_position,
-       (SELECT max(h.changed_at) FROM opportunity_stage_history h WHERE h.opportunity_id=o.id) AS last_change
-     FROM opportunities o JOIN pipeline_stages s ON s.id=o.stage_id WHERE o.pipeline_id=${p.add(pl.id)} AND ${w}`, p.values)).rows;
+    `SELECT o.id, o.stage_id, o.amount, o.created_at, o.expected_close_date, s.is_won, s.is_lost, s.position, o.max_stage_position AS max_position, o.stage_changed_at AS last_change
+     FROM opportunities o JOIN pipeline_stages s ON s.id=o.stage_id   -- no history join: summary columns are maintained by a trigger (migration 003)
+     WHERE o.pipeline_id=${p.add(pl.id)} AND ${w}`, p.values)).rows;
   return {
     stages,
     opportunities: rows.map((o) => ({ id: o.id, stage_id: o.stage_id, amount: o.amount, status: o.is_won ? 'won' : o.is_lost ? 'lost' : 'open', max_position: o.max_position ?? o.position,

@@ -1,0 +1,7 @@
+# Replace @owner-* with real GitHub handles/teams when the repository is created.
+*                         @owner-engineering
+/database/migrations/     @owner-database @owner-engineering
+/apps/api/src/policies/   @owner-security
+/apps/api/src/modules/auth.ts @owner-security
+/.github/                 @owner-devops
+/docker/                  @owner-devops

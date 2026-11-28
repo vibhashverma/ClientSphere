@@ -1,26 +1,39 @@
-# PROJECT_STATUS
+# PROJECT_STATUS (updated 2026-11-28)
 
-**Phase:** end of Phase 2 / start of Phase 3. Overall project is far from complete: see TODO.md. Updated 2026-11-28.
+## Environment (verified)
+Node 22.23, Python 3.13.5, PostgreSQL 18.4 (project-local cluster on 5460; other server on 5432 untouched), Playwright chromium installed. **Missing: Docker, gh CLI/GitHub remote, H.264 encoder (ffmpeg), cloud credentials.** A Redis exists on 6379 (another project's) but ClientSphere code does not use it.
+Ports: web 3100, api 4200, intelligence 8200, postgres 5460.
 
-## Environment (verified 2026-11-28)
-| Tool | State |
+## Verified results (this machine)
+| Suite | Result |
 |---|---|
-| Node 22.23, npm | present |
-| Python 3.13.5 (anaconda); fastapi, pydantic, pytest, httpx, uvicorn, reportlab | present |
-| PostgreSQL 18.4 | present; existing server on 5432 (password unknown, untouched). **Own cluster in `.data/pg` on port 5460** |
-| Redis | a server is already on 6379 (another project's). Used read/write only on DB index 7 with `cs:` key prefix; never FLUSH |
-| Docker | **MISSING** -> Assessment 09 Dockerfiles/Compose can be written but NOT executed here |
-| gh CLI / GitHub remote | **MISSING** -> no remote, no CI run evidence, no branch protection actually applied |
-| Playwright chromium + bundled ffmpeg | present (recording via Playwright video) |
-| Ports in use by others | 3000, 4000, 4010, 8000, 8010, 8100, 5432, 5433, 5440, 5455, 6379 -> ClientSphere uses web 3100, api 4200, intelligence 8200, pg 5460 |
+| API (vitest + supertest, real Postgres, real FastAPI process) | 78 passed (`evidence/assessment-12/api-full-test-run.txt`) |
+| lead-processing pytest | 15 passed + benchmark |
+| intelligence pytest | 9 passed + benchmark |
+| Playwright e2e (running UI) | 7 passed (`evidence/assessment-01/`) |
+| Backup/restore validation | 37 tables, row counts match |
+| web `next build` + `tsc` | pass |
 
-## Completed
-- Migration 001 core schema (tenant-scoped composite FKs, partial unique indexes, version columns).
-- Express API: auth (JWT + rotating refresh w/ reuse detection), visibility engine, field restrictions, sensitive-access + audit logs, optimistic concurrency, contact-company links, opp team + transitions, activities, shares. `npm -w apps/api test` -> 43 passed.
-- Phase 0 docs, repo scaffold, private Postgres cluster + `clientsphere`, `clientsphere_test` DBs.
+## Assessment state
+| # | Status | Notes |
+|---|---|---|
+| 01 Frontend | PART (verified) | login, dashboard, leads (convert/assign), contacts + multi-company, company, Kanban (keyboard alt), opportunity detail, timeline, import wizard, forecast, automation/audit/integrations admin. Missing: lead/company detail pages, relationship graph view, rep performance, notifications, sharing/field-restriction/teams/users/pipeline/custom-field admin screens, React Testing Library tests |
+| 02 Backend APIs | PART (verified) | contacts/companies/leads/opps CRUD, links, merge, convert, assign, transitions, team, activities, pipelines (list/create), imports, automation rules, integrations, admin. Missing: custom-field API, tasks as separate resource (use activities), pipeline edit/delete, user/team admin, notifications API |
+| 03 Relational model | PART | migrations 001-003; dedupe by unique indexes + merge_history; custom field tables exist but unused; no standalone dedupe-key table |
+| 04 Access control | DONE for existing read paths (verified) | no exports/webhook-out paths exist; no RLS |
+| 05 Python lead processing | DONE as library + HTTP (verified) | |
+| 06 FastAPI intelligence | DONE (verified) | no quotas/snapshots; no ML claimed |
+| 07 Automation | DONE (verified) | Postgres queue, not BullMQ/Redis |
+| 08 Integrations | PART | lead capture (real), webhook HMAC (real code, mock provider), email/calendar sandbox; consent honoured |
+| 09 Docker | WRITTEN, NOT EXECUTED | no Docker here |
+| 10 Git collaboration | PART | CODEOWNERS, PR template, migration-immutability CI check written; no remote, no branch protection applied; mostly single-branch history |
+| 11 CI/CD | WRITTEN, NOT EXECUTED | no run evidence |
+| 12 Test strategy | PART | see table above; no coverage report |
+| 13 API docs | DONE (generated, sync-tested) | OpenAPI + Postman; no Swagger UI page served by Express |
+| 14 Deployment | NOT DONE | only backup/restore verified locally; /metrics added |
+| 15 Incidents | DONE (simulated; INC-5 measured) | docs/incidents/RCA.md |
 
-## Not executed / blocked (honest)
-- Docker run, GitHub Actions run, cloud deployment, HTTPS/DNS: no tool/credentials on this machine.
-
-## Next
-Schema migrations, auth, RBAC/visibility engine, tests.
+## Honesty notes
+- INC-5: my first fix was a measured regression (105 ms -> 18 170 ms); replaced by a trigger-maintained summary (25 ms).
+- Redis: in compose but unused by code.
+- No metrics beyond `/metrics` counters; no tracing.

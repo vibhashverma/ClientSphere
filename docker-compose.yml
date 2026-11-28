@@ -1,0 +1,53 @@
+# NOT EXECUTED on the authoring machine (no Docker). Validate with `docker compose config` before first use.
+# Secrets come from .env (copy .env.example). Only the web port is published; the database and redis stay on the internal network.
+name: clientsphere
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: clientsphere, POSTGRES_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD}", POSTGRES_DB: clientsphere }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U clientsphere"], interval: 5s, timeout: 3s, retries: 10 }
+    networks: [internal]
+  redis:   # reserved for caching / multi-node rate limiting; the current code does NOT use Redis (queue is Postgres-based)
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
+    networks: [internal]
+  migrate:
+    build: { context: ., dockerfile: docker/Dockerfile.api }
+    command: ["node_modules/.bin/tsx", "src/db/migrate.ts"]
+    environment: { DATABASE_URL: "postgres://clientsphere:${DB_PASSWORD}@postgres:5432/clientsphere" }
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [internal]
+    restart: "no"
+  api:
+    build: { context: ., dockerfile: docker/Dockerfile.api }
+    environment: &apienv
+      NODE_ENV: production
+      API_PORT: "4200"
+      DATABASE_URL: "postgres://clientsphere:${DB_PASSWORD}@postgres:5432/clientsphere"
+      JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET}"
+      SERVICE_TOKEN: "${SERVICE_TOKEN:?set SERVICE_TOKEN}"
+      INTELLIGENCE_URL: http://intelligence:8200
+    depends_on: { migrate: { condition: service_completed_successfully }, intelligence: { condition: service_healthy } }
+    networks: [internal]
+    stop_grace_period: 15s
+  worker:
+    build: { context: ., dockerfile: docker/Dockerfile.api }
+    command: ["node_modules/.bin/tsx", "../worker/src/worker.ts"]
+    environment: *apienv
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    networks: [internal]
+    stop_grace_period: 20s
+  intelligence:
+    build: { context: ., dockerfile: docker/Dockerfile.intelligence }
+    environment: { SERVICE_TOKEN: "${SERVICE_TOKEN:?set SERVICE_TOKEN}" }
+    networks: [internal]
+  web:
+    build: { context: ., dockerfile: docker/Dockerfile.web, args: { API_ORIGIN: "http://api:4200" } }
+    ports: ["127.0.0.1:3100:3100"]   # put a TLS reverse proxy (see docs/deployment) in front
+    depends_on: [api]
+    networks: [internal]
+volumes: { pgdata: {}, redisdata: {} }
+networks: { internal: {} }

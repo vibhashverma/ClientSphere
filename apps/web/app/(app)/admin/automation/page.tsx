@@ -11,7 +11,7 @@ export default function AutomationAdmin() {
   const execs = useQuery({ queryKey: ['execs'], queryFn: () => api('/automation/executions'), refetchInterval: 5000 });
   const requeue = useMutation({ mutationFn: (id: string) => post(`/automation/executions/${id}/requeue`), onSuccess: () => qc.invalidateQueries({ queryKey: ['execs'] }) });
   const create = useMutation({
-    mutationFn: () => post('/automation/rules', { name: 'Follow up new web leads', trigger_event: 'lead.created', conditions: [{ field: 'source', op: 'eq', value: 'web' }], actions: [{ type: 'create_task', subject: 'Call the new lead', due_in_days: 1 }, { type: 'wait', minutes: 1440 }, { type: 'notify', message: 'Follow-up reminder: web lead' }] }),
+    mutationFn: () => post('/automation/rules', { name: 'Follow up new web leads', trigger_event: 'lead.created', conditions: [{ field: 'source', op: 'eq', value: 'web_form' }], actions: [{ type: 'create_task', subject: 'Call the new lead', due_in_days: 1 }, { type: 'wait', minutes: 1440 }, { type: 'notify', message: 'Follow-up reminder: web lead' }] }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['rules'] }),
   });
   return (
@@ -39,3 +39,4 @@ export default function AutomationAdmin() {
     </div>
   );
 }
+

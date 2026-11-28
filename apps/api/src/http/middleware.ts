@@ -18,9 +18,20 @@ export function requestId(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
+export const metrics = { started: Date.now(), requests: new Map<string, number>(), totalMs: 0, count: 0 };
+export function renderMetrics(): string {
+  const lines = ['# TYPE clientsphere_http_requests_total counter'];
+  for (const [k, v] of metrics.requests) lines.push(`clientsphere_http_requests_total{status_class="${k}"} ${v}`);
+  lines.push('# TYPE clientsphere_http_request_duration_ms_avg gauge', `clientsphere_http_request_duration_ms_avg ${metrics.count ? (metrics.totalMs / metrics.count).toFixed(2) : 0}`,
+    '# TYPE clientsphere_uptime_seconds gauge', `clientsphere_uptime_seconds ${Math.round((Date.now() - metrics.started) / 1000)}`);
+  return lines.join(String.fromCharCode(10)) + String.fromCharCode(10);
+}
+
 export function accessLog(req: Request, res: Response, next: NextFunction) {
   const t = Date.now();
   res.on('finish', () => {
+    const cls = `${Math.floor(res.statusCode / 100)}xx`;
+    metrics.requests.set(cls, (metrics.requests.get(cls) ?? 0) + 1); metrics.totalMs += Date.now() - t; metrics.count++;
     if (process.env.LOG_HTTP === '0') return;
     // Structured, no bodies/PII. Path only (query strings may contain search terms).
     console.log(JSON.stringify({ ts: new Date().toISOString(), level: 'info', msg: 'http', request_id: req.id, method: req.method, path: req.path, status: res.statusCode, ms: Date.now() - t }));

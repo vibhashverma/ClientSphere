@@ -1,0 +1,46 @@
+﻿backup written: C:\Users\hp\Desktop\ClientSphere\.data\backups\clientsphere-20261128-131156.dump (104 KB)
+powershell : NOTICE:  database "clientsphere_restore_check" does not exist, skipping
+At line:1 char:339
++ ... lientSphere; powershell -File scripts\backup-restore.ps1 2>&1 | Tee-O ...
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (NOTICE:  databa...exist, skipping:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OK  activities                       source=0 restored=0
+OK  audit_logs                       source=3 restored=3
+OK  automation_executions            source=0 restored=0
+OK  automation_rules                 source=0 restored=0
+OK  calendar_events                  source=0 restored=0
+OK  companies                        source=3 restored=3
+OK  consent_records                  source=0 restored=0
+OK  contact_companies                source=4 restored=4
+OK  contacts                         source=4 restored=4
+OK  custom_field_definitions         source=0 restored=0
+OK  custom_field_values              source=0 restored=0
+OK  email_outbox                     source=0 restored=0
+OK  field_restrictions               source=5 restored=5
+OK  idempotency_keys                 source=0 restored=0
+OK  import_errors                    source=3 restored=3
+OK  import_rows                      source=3 restored=3
+OK  imports                          source=1 restored=1
+OK  integration_connections          source=0 restored=0
+OK  lead_capture_submissions         source=0 restored=0
+OK  leads                            source=4 restored=4
+OK  merge_history                    source=0 restored=0
+OK  notifications                    source=0 restored=0
+OK  opportunities                    source=2 restored=2
+OK  opportunity_stage_history        source=3 restored=3
+OK  opportunity_team_members         source=1 restored=1
+OK  organizations                    source=2 restored=2
+OK  pipeline_stages                  source=6 restored=6
+OK  pipelines                        source=1 restored=1
+OK  record_shares                    source=0 restored=0
+OK  refresh_tokens                   source=10 restored=10
+OK  schema_migrations                source=2 restored=2
+OK  sensitive_access_logs            source=14 restored=14
+OK  stage_transitions                source=10 restored=10
+OK  team_members                     source=5 restored=5
+OK  teams                            source=3 restored=3
+OK  users                            source=10 restored=10
+OK  webhook_events                   source=0 restored=0
+RESTORE VALIDATED: 37 tables, all row counts match

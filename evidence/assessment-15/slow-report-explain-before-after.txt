@@ -1,0 +1,98 @@
+Dataset: 6000 opportunities, 12000 history rows (synthetic, rolled back afterwards)
+
+=== BEFORE: two correlated subqueries per opportunity ===
+Nested Loop  (cost=0.43..39.32 rows=1 width=67) (actual time=0.228..104.936 rows=6000.00 loops=1)
+  Buffers: shared hit=90776
+  ->  Index Scan using opportunities_organization_id_pipeline_id_stage_id_idx on opportunities o  (cost=0.28..6.05 rows=1 width=49) (actual time=0.028..2.398 rows=6000.00 loops=1)
+        Index Cond: ((organization_id = '0aae1c52-6d0d-43ac-9e71-4e1a55e4b0ff'::uuid) AND (pipeline_id = '4718cab5-1caf-4be4-abc5-7ae840c98de4'::uuid))
+        Index Searches: 1
+        Buffers: shared hit=775
+  ->  Index Scan using pipeline_stages_pkey on pipeline_stages s  (cost=0.15..8.17 rows=1 width=22) (actual time=0.001..0.001 rows=1.00 loops=6000)
+        Index Cond: (id = o.stage_id)
+        Index Searches: 6000
+        Buffers: shared hit=12000
+  SubPlan 1
+    ->  Aggregate  (cost=16.63..16.64 rows=1 width=4) (actual time=0.010..0.010 rows=1.00 loops=6000)
+          Buffers: shared hit=54000
+          ->  Nested Loop  (cost=0.57..16.62 rows=1 width=4) (actual time=0.006..0.009 rows=2.00 loops=6000)
+                Buffers: shared hit=54000
+                ->  Index Scan using opportunity_stage_history_opportunity_id_changed_at_idx on opportunity_stage_history h  (cost=0.42..8.44 rows=1 width=16) (actual time=0.004..0.005 rows=2.00 loops=6000)
+                      Index Cond: (opportunity_id = o.id)
+                      Index Searches: 6000
+                      Buffers: shared hit=30000
+                ->  Index Scan using pipeline_stages_pkey on pipeline_stages ps  (cost=0.15..8.17 rows=1 width=20) (actual time=0.001..0.001 rows=1.00 loops=12000)
+                      Index Cond: (id = h.to_stage_id)
+                      Index Searches: 12000
+                      Buffers: shared hit=24000
+  SubPlan 3
+    ->  Result  (cost=8.44..8.45 rows=1 width=8) (actual time=0.004..0.004 rows=1.00 loops=6000)
+          Buffers: shared hit=24001
+          InitPlan 2
+            ->  Limit  (cost=0.42..8.44 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=6000)
+                  Buffers: shared hit=24001
+                  ->  Index Only Scan Backward using opportunity_stage_history_opportunity_id_changed_at_idx on opportunity_stage_history h_1  (cost=0.42..8.44 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=6000)
+                        Index Cond: (opportunity_id = o.id)
+                        Heap Fetches: 6000
+                        Index Searches: 6000
+                        Buffers: shared hit=24001
+Planning:
+  Buffers: shared hit=170
+Planning Time: 1.377 ms
+Execution Time: 105.465 ms
+
+=== ATTEMPT 2 (rejected): aggregate-and-join, still stale statistics ===
+Nested Loop Left Join  (cost=3737.26..3751.11 rows=1 width=67) (actual time=228.256..18167.613 rows=6000.00 loops=1)
+  Join Filter: (h.opportunity_id = o.id)
+  Rows Removed by Join Filter: 17997000
+  Buffers: shared hit=26714 dirtied=1723
+  ->  Nested Loop  (cost=0.43..14.24 rows=1 width=55) (actual time=0.035..68.423 rows=6000.00 loops=1)
+        Buffers: shared hit=12775
+        ->  Index Scan using opportunities_organization_id_pipeline_id_stage_id_idx on opportunities o  (cost=0.28..6.05 rows=1 width=49) (actual time=0.023..16.159 rows=6000.00 loops=1)
+              Index Cond: ((organization_id = '0aae1c52-6d0d-43ac-9e71-4e1a55e4b0ff'::uuid) AND (pipeline_id = '4718cab5-1caf-4be4-abc5-7ae840c98de4'::uuid))
+              Index Searches: 1
+              Buffers: shared hit=775
+        ->  Index Scan using pipeline_stages_pkey on pipeline_stages s  (cost=0.15..8.17 rows=1 width=22) (actual time=0.006..0.006 rows=1.00 loops=6000)
+              Index Cond: (id = o.stage_id)
+              Index Searches: 6000
+              Buffers: shared hit=12000
+  ->  GroupAggregate  (cost=3736.82..3736.85 rows=1 width=28) (actual time=0.039..2.815 rows=3000.50 loops=6000)
+        Group Key: h.opportunity_id
+        Buffers: shared hit=13939 dirtied=1723
+        ->  Sort  (cost=3736.82..3736.83 rows=1 width=28) (actual time=0.038..0.533 rows=6002.00 loops=6000)
+              Sort Key: h.opportunity_id
+              Sort Method: quicksort  Memory: 947kB
+              Buffers: shared hit=13939 dirtied=1723
+              ->  Nested Loop  (cost=0.00..3736.81 rows=1 width=28) (actual time=151.457..219.496 rows=12000.00 loops=1)
+                    Join Filter: (ps.id = h.to_stage_id)
+                    Rows Removed by Join Filter: 102000
+                    Buffers: shared hit=13936 dirtied=1723
+                    ->  Seq Scan on opportunity_stage_history h  (cost=0.00..3707.91 rows=1 width=40) (actual time=151.416..153.290 rows=12000.00 loops=1)
+                          Filter: (organization_id = '0aae1c52-6d0d-43ac-9e71-4e1a55e4b0ff'::uuid)
+                          Rows Removed by Filter: 3002
+                          Buffers: shared hit=1936 dirtied=1723
+                    ->  Seq Scan on pipeline_stages ps  (cost=0.00..18.40 rows=840 width=20) (actual time=0.001..0.001 rows=9.50 loops=12000)
+                          Buffers: shared hit=12000
+Planning:
+  Buffers: shared hit=7 dirtied=1
+Planning Time: 0.583 ms
+Execution Time: 18169.591 ms
+
+=== AFTER (shipped): summary columns, no history join ===
+Nested Loop  (cost=0.43..14.24 rows=1 width=67) (actual time=0.308..24.575 rows=6000.00 loops=1)
+  Buffers: shared hit=12918
+  ->  Index Scan using opportunities_organization_id_pipeline_id_stage_id_idx on opportunities o  (cost=0.28..6.05 rows=1 width=61) (actual time=0.281..4.627 rows=6000.00 loops=1)
+        Index Cond: ((organization_id = '0aae1c52-6d0d-43ac-9e71-4e1a55e4b0ff'::uuid) AND (pipeline_id = '4718cab5-1caf-4be4-abc5-7ae840c98de4'::uuid))
+        Index Searches: 1
+        Buffers: shared hit=918
+  ->  Index Scan using pipeline_stages_pkey on pipeline_stages s  (cost=0.15..8.17 rows=1 width=22) (actual time=0.002..0.002 rows=1.00 loops=6000)
+        Index Cond: (id = o.stage_id)
+        Index Searches: 6000
+        Buffers: shared hit=12000
+Planning:
+  Buffers: shared hit=64
+Planning Time: 9.823 ms
+Execution Time: 25.299 ms
+
+Result equivalence check (rows in BEFORE not in AFTER): 0
+
+SUMMARY: before Execution Time: 105.465 ms; attempt2 Execution Time: 18169.591 ms; shipped fix Execution Time: 25.299 ms

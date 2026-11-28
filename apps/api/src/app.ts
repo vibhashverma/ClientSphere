@@ -1,7 +1,7 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import { pool } from './db/pool.js';
-import { accessLog, authenticate, errorHandler, requestId } from './http/middleware.js';
+import { accessLog, authenticate, errorHandler, renderMetrics, requestId } from './http/middleware.js';
 import { HttpError } from './http/errors.js';
 import { authRouter } from './modules/auth.js';
 import { recordRouter } from './modules/records.js';
@@ -21,6 +21,7 @@ export function createApp() {
   app.use(cookieParser());
 
   app.get('/health', (_req, res) => { res.json({ status: 'ok' }); });
+  app.get('/metrics', (_req, res) => { res.type('text/plain').send(renderMetrics()); });  // aggregate counters only; expose to the internal network only
   app.get('/ready', async (_req, res) => {
     try { await pool.query('SELECT 1'); res.json({ status: 'ready' }); } catch { res.status(503).json({ status: 'unavailable' }); }
   });

@@ -1,4 +1,4 @@
-﻿import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import fs from 'node:fs';
 
 const alertOf = (p: Page) => p.locator('[role=alert]:not(#__next-route-announcer__)');

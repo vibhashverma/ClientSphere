@@ -1,0 +1,45 @@
+# NOT EXECUTED (no GitHub remote / registry / servers configured). Documented release flow:
+# main -> build + push images tagged with the commit SHA -> deploy to staging -> smoke test -> manual approval (production environment) -> deploy.
+# Rollback = re-run the "rollback" workflow with a previous image tag (images are immutable, migrations are forward-only and backward-compatible).
+name: Release
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+    inputs:
+      rollback_tag: { description: "Image tag (commit SHA) to roll production back to", required: false }
+permissions: { contents: read, packages: write }
+env: { REGISTRY: ghcr.io, IMAGE_PREFIX: "ghcr.io/${{ github.repository }}" }
+jobs:
+  images:
+    if: ${{ !inputs.rollback_tag }}
+    runs-on: ubuntu-latest
+    strategy: { matrix: { svc: [api, web, intelligence] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: docker/build-push-action@v6
+        with: { context: ., file: "docker/Dockerfile.${{ matrix.svc }}", push: true, tags: "${{ env.IMAGE_PREFIX }}-${{ matrix.svc }}:${{ github.sha }}" }
+  staging:
+    needs: images
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Deploy to staging
+        run: |
+          echo "ssh deploy: docker compose pull && docker compose up -d (TAG=${{ github.sha }})"
+          echo "This step is a placeholder until staging host secrets (STAGING_SSH_KEY, STAGING_HOST) exist."
+      - name: Smoke test
+        run: echo "curl -fsS https://staging.example.invalid/api/v1/../ready (placeholder)"
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production   # configure required reviewers on this environment = manual approval gate
+    steps:
+      - run: echo "deploy images tagged ${{ github.sha }} (placeholder until production host secrets exist)"
+  rollback:
+    if: ${{ inputs.rollback_tag }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "deploy images tagged ${{ inputs.rollback_tag }} (placeholder); verify /ready afterwards"
