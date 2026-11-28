@@ -1,0 +1,1 @@
+{ "name": "@clientsphere/worker", "private": true, "type": "module", "scripts": { "start": "tsx src/worker.ts" }, "dependencies": { "tsx": "^4.19.2" } }

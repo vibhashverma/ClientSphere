@@ -1,12 +1,19 @@
 {
   "name": "clientsphere",
   "private": true,
-  "workspaces": ["apps/api", "apps/web", "apps/worker"],
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "apps/worker"
+  ],
   "scripts": {
     "db:start": "powershell -File scripts/db-start.ps1",
     "db:migrate": "npm -w apps/api run migrate",
     "db:seed": "npm -w apps/api run seed",
     "test:api": "npm -w apps/api test",
     "dev:api": "npm -w apps/api run dev"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
   }
 }
