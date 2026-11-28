@@ -132,7 +132,7 @@ See `README.md`. In short: `npm install`, create the project-local Postgres clus
 
 ## 19. Docker, Git and CI/CD
 
-Dockerfiles, `docker-compose.yml`, CI and release workflows, CODEOWNERS and a PR template exist. **[Not executed]**: Docker is not installed on the authoring machine and the repository has no GitHub remote, so no image was built, no workflow ran, and no branch protection was applied. The migration-immutability check in CI is untested. Git history has 6 commits on a single branch.
+Dockerfiles, `docker-compose.yml`, CI and release workflows, CODEOWNERS and a PR template exist. **[Not executed]**: Docker is not installed on the authoring machine and the repository has no GitHub remote, so no image was built, no workflow ran, and no branch protection was applied. The migration-immutability check in CI is untested. Git history has 7 commits on a single branch.
 
 ## 20. Deployment
 
