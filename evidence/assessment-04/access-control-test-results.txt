@@ -1,0 +1,53 @@
+﻿
+ RUN  v2.1.9 C:/Users/hp/Desktop/ClientSphere/apps/api
+
+ ✓ tests/access-control.test.ts (43 tests) 38078ms
+   ✓ authentication > rejects bad credentials with a generic error and no stack 1084ms
+   ✓ authentication > requires a token 959ms
+   ✓ authentication > rejects malformed json safely 1014ms
+   ✓ authentication > rotates refresh tokens and revokes the family on reuse 878ms
+   ✓ authentication > disabled users lose access immediately 789ms
+   ✓ tenant isolation > never returns another organization's records, even to an admin 910ms
+   ✓ tenant isolation > ignores a forged organization_id in the body (strict schema) 926ms
+   ✓ tenant isolation > cannot reference another tenant's owner 776ms
+   ✓ tenant isolation > same email may exist in two tenants 838ms
+   ✓ ownership, team scope and IDOR > rep sees own + collaborated records only 939ms
+   ✓ ownership, team scope and IDOR > direct fetch of another team's record by id returns 404 (no existence leak) 837ms
+   ✓ ownership, team scope and IDOR > rep cannot modify or delete another rep's record 830ms
+   ✓ ownership, team scope and IDOR > rep cannot assign ownership to someone else (forged owner_id) 688ms
+   ✓ ownership, team scope and IDOR > manager sees her team, not the other team 754ms
+   ✓ ownership, team scope and IDOR > manager cannot reassign to someone outside her team scope 892ms
+   ✓ ownership, team scope and IDOR > support cannot read leads or opportunities at all 801ms
+   ✓ ownership, team scope and IDOR > support cannot modify contacts 737ms
+   ✓ ownership, team scope and IDOR > malformed ids are a 400, not a 500 688ms
+   ✓ opportunity team visibility (capstone) > collaborator sees the opportunity and indirectly its contact/company; removal revokes access 1154ms
+   ✓ opportunity team visibility (capstone) > collaborator cannot manage the team; owner cannot add the same member twice 994ms
+   ✓ opportunity team visibility (capstone) > activity timeline follows parent visibility 898ms
+   ✓ sharing rules > share grants read, revoke removes it, and every step is audited 907ms
+   ✓ sharing rules > a manager cannot share records outside her scope 746ms
+   ✓ field restrictions and sensitive access audit > support never receives restricted contact fields on detail or list 825ms
+   ✓ field restrictions and sensitive access audit > restricted fields cannot be written either 795ms
+   ✓ field restrictions and sensitive access audit > marketing does not receive opportunity amount; rep does 723ms
+   ✓ field restrictions and sensitive access audit > disclosure of sensitive fields is logged, hidden fields are not 870ms
+   ✓ field restrictions and sensitive access audit > admin audit endpoints are admin-only 779ms
+   ✓ relationship integrity > a contact can belong to several companies but only one is primary 913ms
+   ✓ relationship integrity > the database itself rejects two primary companies 634ms
+   ✓ relationship integrity > concurrent "make primary" requests leave exactly one primary and no duplicate link rows 1224ms
+   ✓ relationship integrity > cannot link a company the caller cannot see, or link in another tenant 776ms
+   ✓ relationship integrity > unlink works and is audited; unknown link is 404 994ms
+   ✓ relationship integrity > duplicate contact email in one org is rejected (409) without leaking the existing id 917ms
+   ✓ relationship integrity > concurrent creates of the same email yield exactly one row 809ms
+   ✓ relationship integrity > archiving a contact keeps its links (no orphans) and hides it from lists 1018ms
+   ✓ pipeline transitions and concurrency > valid transition succeeds and writes history 1085ms
+   ✓ pipeline transitions and concurrency > skipping straight to Closed Won is rejected server-side 1004ms
+   ✓ pipeline transitions and concurrency > stale version is a 409 conflict, not a lost update 1192ms
+   ✓ pipeline transitions and concurrency > simultaneous edits with the same version: exactly one wins 1177ms
+   ✓ pipeline transitions and concurrency > amount must be an exact decimal string 862ms
+   ✓ pipeline transitions and concurrency > cannot attach a contact the caller cannot see to a new opportunity 662ms
+   ✓ listing > paginates, searches safely and rejects bad sort fields silently 772ms
+
+ Test Files  1 passed (1)
+      Tests  43 passed (43)
+   Start at  12:40:44
+   Duration  41.04s (transform 526ms, setup 0ms, collect 1.84s, tests 38.08s, environment 1ms, prepare 267ms)
+

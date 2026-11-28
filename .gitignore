@@ -1,0 +1,11 @@
+node_modules/
+.data/
+.env
+.next/
+dist/
+coverage/
+__pycache__/
+.pytest_cache/
+*.log
+test-results/
+playwright-report/
