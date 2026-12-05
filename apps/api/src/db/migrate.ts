@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -37,6 +38,6 @@ export async function migrate(): Promise<string[]> {
   return applied;
 }
 
-if (import.meta.url === `file:///${process.argv[1]?.replaceAll(String.fromCharCode(92), '/')}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) { // works on Windows and Linux
   migrate().then((a) => { console.log('applied:', a.join(', ') || 'none'); return pool.end(); }).catch((e) => { console.error(e.message); process.exit(1); });
 }

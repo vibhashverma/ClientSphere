@@ -1,0 +1,20 @@
+# Production overlay: TLS reverse proxy + small-VM memory limits.
+# docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+services:
+  postgres:
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=40"]
+    restart: unless-stopped
+  api: { restart: unless-stopped }
+  worker: { restart: unless-stopped }
+  intelligence: { restart: unless-stopped }
+  web: { restart: unless-stopped }
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { SITE_HOST: "${SITE_HOST:?set SITE_HOST}" }
+    volumes: ["./docker/Caddyfile:/etc/caddy/Caddyfile:ro", "caddydata:/data", "caddyconfig:/config"]
+    depends_on: [web]
+    networks: [internal, edge]
+volumes: { caddydata: {}, caddyconfig: {} }
+networks: { edge: {} }

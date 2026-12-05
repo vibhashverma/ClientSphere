@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import bcrypt from 'bcryptjs';
 import { pool } from './pool.js';
 
@@ -69,6 +70,6 @@ export async function seedDemo(): Promise<Seeded> {
   return ids;
 }
 
-if (import.meta.url === `file:///${process.argv[1]?.replace(/\\/g, '/')}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) { // works on Windows and Linux
   seedDemo().then(() => { console.log('seeded demo data. login password for all demo users:', DEMO_PASSWORD); return pool.end(); }).catch((e) => { console.error(e); process.exit(1); });
 }
