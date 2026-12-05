@@ -1,6 +1,6 @@
 # FINAL_PROJECT_REPORT (2026-11-28, deployment update 2026-12-06)
 
-> **Update 2026-12-06:** deployed to Azure at https://clientsphere-qfapu.eastasia.cloudapp.azure.com; Docker now executed there (assessment 09) and assessment 14 is partly completed and verified live. Statements below saying Docker or deployment were never run are superseded. CI (11) has still not been verified.
+> **Update 2026-12-06:** deployed to Azure at https://clientsphere-qfapu.eastasia.cloudapp.azure.com; Docker now executed there (assessment 09) and assessment 14 is partly completed and verified live. Statements below saying Docker or deployment were never run are superseded. CI (11): the first GitHub Actions runs of CI and Release both **failed** and are not yet diagnosed.
 
 **Overall: the project is partially complete.** The core platform is built and tested. The container, CI/CD and deployment assessments were written but never executed, and several UI/admin features are missing. This report does not claim 15/15.
 
@@ -20,7 +20,7 @@ ClientSphere: multi-tenant CRM. Next.js UI (3100), Express API (4200, only CRM w
 | 08 | Integrations | Partially completed; email/calendar/telephony are **mocked** |
 | 09 | Docker | Completed and verified on the Azure VM (Redis optional/unused; no staging) |
 | 10 | Git collaboration | Partially completed (no remote, no PRs, no branch protection) |
-| 11 | CI/CD | Implemented but **not executed** |
+| 11 | CI/CD | **Not completed**: first runs failed |
 | 12 | Test strategy | Partially completed (no coverage report) |
 | 13 | API documentation | Completed (generated + sync test; generic schemas) |
 | 14 | Production deployment | Partially completed, verified live (no off-host backup, monitoring or staging) |

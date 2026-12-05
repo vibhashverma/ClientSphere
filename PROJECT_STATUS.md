@@ -28,8 +28,8 @@ Ports: web 3100, api 4200, intelligence 8200, postgres 5460.
 | 07 Automation | DONE (verified) | Postgres queue, not BullMQ/Redis |
 | 08 Integrations | PART | lead capture (real), webhook HMAC (real code, mock provider), email/calendar sandbox; consent honoured |
 | 09 Docker | DONE on the Azure VM (verified) | built and run there with health checks and a persistent volume; Redis container optional and not started; no staging environment |
-| 10 Git collaboration | PART | CODEOWNERS, PR template, migration-immutability CI check written; no remote, no branch protection applied; mostly single-branch history |
-| 11 CI/CD | WRITTEN, NOT EXECUTED | no run evidence |
+| 10 Git collaboration | PART | on GitHub (public); CODEOWNERS (placeholder handles), PR template; no PRs, reviews or branch protection; single branch |
+| 11 CI/CD | NOT WORKING | first GitHub runs of CI and Release both failed (checked 2026-12-06); not yet diagnosed |
 | 12 Test strategy | PART | see table above; no coverage report |
 | 13 API docs | DONE (generated, sync-tested) | OpenAPI + Postman; no Swagger UI page served by Express |
 | 14 Deployment | PART (verified live) | HTTPS, DNS label, reverse proxy, private DB, backup/restore; no off-host backups, monitoring or staging |

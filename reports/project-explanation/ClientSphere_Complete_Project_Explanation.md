@@ -132,7 +132,7 @@ See `README.md`. In short: `npm install`, create the project-local Postgres clus
 
 ## 19. Docker, Git and CI/CD
 
-Docker images were built and run on the Azure VM **[Verified]** after fixing defects that only a real run or careful review would expose: the API bound to localhost inside its container, migrate and seed scripts would silently do nothing on Linux, binary paths were wrong and the migrate container lacked a required secret. The repository is on GitHub. CI and release workflows exist but no run has been verified and no branch protection or pull-request review is in place.
+Docker images were built and run on the Azure VM **[Verified]** after fixing defects that only a real run or careful review would expose: the API bound to localhost inside its container, migrate and seed scripts would silently do nothing on Linux, binary paths were wrong and the migrate container lacked a required secret. The repository is on GitHub. The first GitHub Actions runs of the CI and Release workflows both failed and have not been diagnosed; there is no branch protection or pull-request review.
 
 ## 20. Deployment
 
@@ -152,7 +152,7 @@ Docker images were built and run on the Azure VM **[Verified]** after fixing def
 | 08 | Integrations | Partially complete (sandbox/mock) |
 | 09 | Docker | Complete, verified on the Azure VM |
 | 10 | Git collaboration | Partially complete |
-| 11 | CI/CD | Written, not executed |
+| 11 | CI/CD | Not completed, first runs failed |
 | 12 | Test strategy | Partially complete |
 | 13 | API documentation | Complete (generated, sync-tested), generic schemas |
 | 14 | Production deployment | Partially complete, verified live |
