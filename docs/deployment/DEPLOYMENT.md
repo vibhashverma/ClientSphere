@@ -1,18 +1,35 @@
-# Deployment notes (PREPARATION ONLY - nothing was deployed)
+# Deployment (live on Azure, deployed and checked 2026-12-06 IST)
 
-Status: **not deployed.** No cloud VM, domain, DNS or TLS certificate was available, and Docker is not installed on the authoring machine, so none of the following was executed or verified.
+- **Live URL:** https://clientsphere-qfapu.eastasia.cloudapp.azure.com
+- **API base:** https://clientsphere-qfapu.eastasia.cloudapp.azure.com/api/v1
+- **Demo logins are PUBLIC** (owner's choice): org `acme`, password `Demo#Pass123`, including the admin. Synthetic data only; anyone can change it. Re-seed to reset.
 
-## Target topology (documented, unverified)
-Single VM, Docker Compose (`docker-compose.yml`), Caddy or nginx reverse proxy terminating TLS (Let's Encrypt) in front of `web:3100` only. Postgres and Redis on the internal network, no published ports. `/api/v1/*` is proxied by Next.js rewrites to the API container.
+## Resources (resource group `clientsphere-rg`, East Asia)
+VM `clientsphere-vm` (Standard_B2ats_v2, 1 GB RAM + 4 GB swap, Ubuntu 24.04, 30 GB StandardSSD), static public IP with DNS label, NSG: 80/443 open, 22 only from the deploying PC's IP. List price roughly USD 10/month VM plus about 6-7 disk and IP.
+
+## Topology
+Docker Compose (`docker-compose.yml` + `docker-compose.prod.yml`): Caddy (TLS, Let's Encrypt, HSTS, HTTP->HTTPS) -> web -> api -> postgres / intelligence; worker; one-shot migrate. Postgres, API and FastAPI publish no ports. Redis is behind the `optional` profile and not started (unused by code). Secrets are generated on the VM into `~/clientsphere/.env`.
+
+## Deploy / update
+```powershell
+git -c core.autocrlf=false archive --format=tar.gz -o .data/src.tar.gz HEAD
+scp -i ~/.ssh/clientsphere_ed25519 .data/src.tar.gz csadmin@clientsphere-qfapu.eastasia.cloudapp.azure.com:/tmp/
+ssh -i ~/.ssh/clientsphere_ed25519 csadmin@clientsphere-qfapu.eastasia.cloudapp.azure.com
+# on the VM:
+tar -xzf /tmp/src.tar.gz -C ~/clientsphere && cd ~/clientsphere && bash scripts/azure/vm-setup.sh && SITE_HOST=clientsphere-qfapu.eastasia.cloudapp.azure.com bash scripts/azure/deploy.sh
+# first deployment / reset of demo data:
+sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T api /app/node_modules/.bin/tsx src/db/seed.ts
 ```
-# Caddyfile (example)
-crm.example.com { reverse_proxy 127.0.0.1:3100 }
-```
-## Per-environment config
-Same images; configuration via `.env` (never committed): `DB_PASSWORD`, `JWT_ACCESS_SECRET`, `SERVICE_TOKEN`, `INTELLIGENCE_URL`, `NODE_ENV=production` (API refuses to start in production when secrets are missing; refresh cookie becomes `Secure`).
-## Backups and restore
-Verified locally (not on a server): `scripts/backup-restore.ps1` dumps with `pg_dump -Fc`, restores into a scratch database and compares row counts of all 37 tables: `evidence/assessment-14/backup-restore-validation.txt`. A server needs the same job on a schedule (cron + off-host copy) which is not set up.
-## Observability
-Structured JSON access logs with `x-request-id` (no bodies), `/health` and `/ready` on API and FastAPI. `GET /metrics` (Prometheus text: request counts by status class, average latency, uptime; in-memory, per process; keep it off the public proxy).
-## Rollback
-Images are tagged with the commit SHA (see `.github/workflows/deploy.yml`, unexecuted). Migrations are forward-only; a rollback therefore requires backward-compatible migrations or restoring a backup.
+If your public IP changes, update the NSG SSH rule: `az network nsg rule list -g clientsphere-rg --nsg-name clientsphere-vmNSG -o table`, then `az network nsg rule update ... --source-address-prefixes <ip>/32`.
+
+## Stop or remove (cost control)
+`az vm deallocate -g clientsphere-rg -n clientsphere-vm` stops compute billing (disk and IP still bill); `az vm start ...` resumes. `az group delete -n clientsphere-rg` removes everything, including data and backups.
+
+## Verified on the live system (`evidence/assessment-14/`)
+HTTP 308 to HTTPS, valid Let's Encrypt certificate, HSTS, `Secure; HttpOnly` refresh cookie; ports 3100/4200/5432/6379/8200 closed from outside; 7/7 Playwright tests; lead capture 201 then 200 on repeat; worker executed an automation; backup + restore with 37 tables matching; all containers healthy again after `az vm restart`.
+
+## Backups
+Daily cron on the VM (`scripts/azure/backup.sh`, 20:30 UTC) dumps, restore-validates and keeps 7 dumps. **Same disk only: no off-host copy.** The first scheduled run has not been observed (the manual run passed).
+
+## Not done
+No staging environment; the GitHub Actions release workflow is still a placeholder (this deployment was manual); no external monitoring or alerting (`/metrics` is internal only); no rollback has been rehearsed; images are built on the VM, not published to a registry.

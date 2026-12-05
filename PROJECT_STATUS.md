@@ -1,4 +1,6 @@
-# PROJECT_STATUS (updated 2026-11-28)
+# PROJECT_STATUS (updated 2026-12-06)
+
+**Deployed:** https://clientsphere-qfapu.eastasia.cloudapp.azure.com (Azure VM, manual deploy; see docs/deployment/DEPLOYMENT.md). GitHub: https://github.com/vibhashverma/ClientSphere. The sections below dated 2026-11-28 describe the build machine.
 
 ## Environment (verified)
 Node 22.23, Python 3.13.5, PostgreSQL 18.4 (project-local cluster on 5460; other server on 5432 untouched), Playwright chromium installed. **Missing: Docker, gh CLI/GitHub remote, H.264 encoder (ffmpeg), cloud credentials.** A Redis exists on 6379 (another project's) but ClientSphere code does not use it.
@@ -25,12 +27,12 @@ Ports: web 3100, api 4200, intelligence 8200, postgres 5460.
 | 06 FastAPI intelligence | DONE (verified) | no quotas/snapshots; no ML claimed |
 | 07 Automation | DONE (verified) | Postgres queue, not BullMQ/Redis |
 | 08 Integrations | PART | lead capture (real), webhook HMAC (real code, mock provider), email/calendar sandbox; consent honoured |
-| 09 Docker | WRITTEN, NOT EXECUTED | no Docker here |
+| 09 Docker | DONE on the Azure VM (verified) | built and run there with health checks and a persistent volume; Redis container optional and not started; no staging environment |
 | 10 Git collaboration | PART | CODEOWNERS, PR template, migration-immutability CI check written; no remote, no branch protection applied; mostly single-branch history |
 | 11 CI/CD | WRITTEN, NOT EXECUTED | no run evidence |
 | 12 Test strategy | PART | see table above; no coverage report |
 | 13 API docs | DONE (generated, sync-tested) | OpenAPI + Postman; no Swagger UI page served by Express |
-| 14 Deployment | NOT DONE | only backup/restore verified locally; /metrics added |
+| 14 Deployment | PART (verified live) | HTTPS, DNS label, reverse proxy, private DB, backup/restore; no off-host backups, monitoring or staging |
 | 15 Incidents | DONE (simulated; INC-5 measured) | docs/incidents/RCA.md |
 
 ## Honesty notes

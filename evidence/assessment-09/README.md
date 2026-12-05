@@ -1,9 +1,7 @@
 # Assessment 09: Docker CRM stack
 
-**Status:** WRITTEN, NOT EXECUTED
+**Status:** executed and verified on the Azure VM (2026-12-06).
 
-**Real evidence in this folder / referenced:** docker/Dockerfile.*, docker-compose.yml
+**Evidence:** live-containers-and-backup.txt (container health), ../assessment-14/live-automation-and-reboot.txt (healthy after VM restart), docker/Dockerfile.*, docker-compose*.yml
 
-**Gaps (not hidden):** Docker is not installed on the authoring machine; no build, no health-check evidence
-
-All data is synthetic. Nothing here was fabricated; outputs are copies of real runs on 2026-11-28.
+**Gaps:** Redis service is optional and unused; no staging environment; not run on the authoring PC; worker has no health check.

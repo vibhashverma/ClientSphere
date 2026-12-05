@@ -1,6 +1,6 @@
 # ClientSphere: Complete Project Explanation
 
-Enterprise CRM, Sales Pipeline and Workflow Automation Platform. Written 2026-11-28 from the repository state at that date.
+Enterprise CRM, Sales Pipeline and Workflow Automation Platform. Written 2026-11-28; deployment sections updated 2026-12-06. Live URL: https://clientsphere-qfapu.eastasia.cloudapp.azure.com
 
 **Evidence labels used throughout:** **[Verified]** = executed on the authoring machine and output saved under `evidence/`; **[Sandbox/Mock]** = implemented against a local stand-in, not a real external service; **[Not executed]** = code or configuration exists but was never run here.
 
@@ -10,7 +10,7 @@ ClientSphere lets sales teams manage leads, contacts, companies, opportunities, 
 
 What exists and works (**[Verified]**): a Next.js UI, an Express REST API (the only writer of CRM data), a FastAPI intelligence service, a Postgres-backed automation worker, 3 migrations, 78 API tests, 24 Python tests and 7 end-to-end browser tests, all passing on this machine.
 
-What does **not** exist or was **not** run: Docker execution, GitHub Actions runs, any cloud deployment or HTTPS, Redis usage, BullMQ, Row-Level Security, several admin screens, a coverage report. Section 26 lists every known gap. This project is therefore **partially complete**: it should not be read as a finished 15-assessment submission.
+Since 2026-12-06 the system also runs in Docker on an Azure VM with HTTPS **[Verified]**. What does **not** exist or was **not** verified: GitHub Actions runs, staging, off-host backups, monitoring, Redis usage, BullMQ, Row-Level Security, several admin screens, a coverage report. Section 26 lists every known gap. This project is therefore **partially complete**: it should not be read as a finished 15-assessment submission.
 
 ## 2. Requirements and roles
 
@@ -132,11 +132,11 @@ See `README.md`. In short: `npm install`, create the project-local Postgres clus
 
 ## 19. Docker, Git and CI/CD
 
-Dockerfiles, `docker-compose.yml`, CI and release workflows, CODEOWNERS and a PR template exist. **[Not executed]**: Docker is not installed on the authoring machine and the repository has no GitHub remote, so no image was built, no workflow ran, and no branch protection was applied. The migration-immutability check in CI is untested. Git history has 7 commits on a single branch.
+Docker images were built and run on the Azure VM **[Verified]** after fixing defects that only a real run or careful review would expose: the API bound to localhost inside its container, migrate and seed scripts would silently do nothing on Linux, binary paths were wrong and the migrate container lacked a required secret. The repository is on GitHub. CI and release workflows exist but no run has been verified and no branch protection or pull-request review is in place.
 
 ## 20. Deployment
 
-**[Not executed]**. Nothing was deployed; no domain, HTTPS or reverse proxy was configured. Only the local backup and restore procedure was verified.
+**[Verified]** on 2026-12-06: https://clientsphere-qfapu.eastasia.cloudapp.azure.com. One Azure VM (Standard_B2ats_v2, East Asia), Docker Compose, Caddy with a Let's Encrypt certificate, HTTP redirected to HTTPS, database and internal services not reachable from outside, 7 of 7 browser tests against the live URL, automation executed by the live worker, backup with restore validation (37 tables), and recovery after a VM restart. Gaps: manual deployment, no staging, no off-host backup, no external monitoring, no rehearsed rollback. The demo logins, including the administrator, are public by the owner's choice; data is synthetic.
 
 ## 21. Assessment completion
 
@@ -150,12 +150,12 @@ Dockerfiles, `docker-compose.yml`, CI and release workflows, CODEOWNERS and a PR
 | 06 | FastAPI intelligence | Complete, verified |
 | 07 | Automation engine | Complete, verified (Postgres queue, not BullMQ) |
 | 08 | Integrations | Partially complete (sandbox/mock) |
-| 09 | Docker | Written, not executed |
+| 09 | Docker | Complete, verified on the Azure VM |
 | 10 | Git collaboration | Partially complete |
 | 11 | CI/CD | Written, not executed |
 | 12 | Test strategy | Partially complete |
 | 13 | API documentation | Complete (generated, sync-tested), generic schemas |
-| 14 | Production deployment | Not done |
+| 14 | Production deployment | Partially complete, verified live |
 | 15 | Incident simulation | Complete as simulation; one real measured defect |
 
 ## 22. Demo
@@ -172,15 +172,15 @@ Details in `docs/incidents/RCA.md`. The five incidents are simulated. Regression
 - The first performance fix made reporting about 170 times slower under stale statistics; measuring both variants exposed it.
 - A circular import between modules (records and automation) was resolved by moving shared helpers to `common.ts`.
 - The shell tooling repeatedly mangled heredocs and PowerShell 5.1 re-encoded files, corrupting two non-ASCII characters; both were found and repaired.
-- Docker, GitHub and cloud access were unavailable, so those assessments could only be written, not run.
+- Docker, GitHub and cloud access were unavailable during the build; Docker and deployment were verified later on Azure.
 
 ## 25. Limitations (complete list)
 
-Docker, CI/CD and deployment not executed; Redis and BullMQ unused; no RLS; no exports; no metrics beyond simple counters and no tracing; sandbox email, calendar and telephony; custom fields, idempotency keys table, quotas and forecast snapshots unused or missing; missing admin and profile screens; no React Testing Library tests; no coverage report; in-process rate limiting (single node only); login throttle in memory; demo video is 3:51 WebM; Git history is mostly one branch; refresh cookie is not `Secure` outside production.
+CI/CD not verified; no staging, off-host backup or monitoring; public demo logins on the live site; Redis and BullMQ unused; no RLS; no exports; no metrics beyond simple counters and no tracing; sandbox email, calendar and telephony; custom fields, idempotency keys table, quotas and forecast snapshots unused or missing; missing admin and profile screens; no React Testing Library tests; no coverage report; in-process rate limiting (single node only); login throttle in memory; demo video is 3:51 WebM; Git history is mostly one branch; refresh cookie is not `Secure` outside production.
 
 ## 26. Future improvements
 
-Run the Docker and CI paths, add RLS as defence in depth, move rate limiting and queues to Redis if horizontal scale is needed, add the missing admin screens and custom-field API, add forecast snapshots and quotas, add export endpoints with the same visibility rules, add tracing and alerting.
+Verify CI and automate deployment, add RLS as defence in depth, move rate limiting and queues to Redis if horizontal scale is needed, add the missing admin screens and custom-field API, add forecast snapshots and quotas, add export endpoints with the same visibility rules, add tracing and alerting.
 
 ## 27. Interview preparation
 
@@ -194,4 +194,4 @@ Run the Docker and CI paths, add RLS as defence in depth, move rate limiting and
 
 ## 28. Conclusion
 
-ClientSphere has a solid, tested core for access control, relationship integrity, automation and analytics. It is not a complete answer to the 15-assessment handbook: the container, CI/CD and deployment assessments are unexecuted, several UI and admin features are missing, and Redis was not used. The evidence folders and this document label which claims are verified and which are not.
+ClientSphere has a solid, tested core for access control, relationship integrity, automation and analytics. It is not a complete answer to the 15-assessment handbook: CI/CD is unverified, deployment is only partly complete, several UI and admin features are missing, and Redis was not used. The evidence folders and this document label which claims are verified and which are not.

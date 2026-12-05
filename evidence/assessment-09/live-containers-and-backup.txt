@@ -1,0 +1,13 @@
+seeded demo data. login password for all demo users: Demo#Pass123
+backup: clientsphere-20261205-210623.dump (104 KB)
+RESTORE VALIDATED: 37 tables, all row counts match
+30 20 * * * cd /home/csadmin/clientsphere && bash scripts/azure/backup.sh >> /home/csadmin/backups/backup.log 2>&1
+--- containers
+api Up 4 minutes (healthy)
+caddy Up 4 minutes
+intelligence Up 5 minutes (healthy)
+postgres Up 5 minutes (healthy)
+web Up 4 minutes (healthy)
+worker Up 4 minutes
+--- images/versions
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import fs from 'node:fs';
 
 const alertOf = (p: Page) => p.locator('[role=alert]:not(#__next-route-announcer__)');
-const SHOTS = 'evidence/assessment-01';
+const SHOTS = process.env.E2E_SHOTS ?? 'evidence/assessment-01';
 fs.mkdirSync(SHOTS, { recursive: true });
 
 async function login(page: Page, email: string, org = 'acme') {

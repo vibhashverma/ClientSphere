@@ -1,9 +1,7 @@
-# Assessment 14: CRM production deployment
+# Assessment 14: production deployment
 
-**Status:** NOT DONE
+**Status:** partly completed, verified live. https://clientsphere-qfapu.eastasia.cloudapp.azure.com
 
-**Real evidence in this folder / referenced:** backup-restore-validation.txt (local only), docs/deployment/DEPLOYMENT.md
+**Evidence:** live-https-and-ports.txt, live-e2e-run.txt, live/ (screenshots from the live site), live-backup-restore.txt, live-automation-and-reboot.txt, backup-restore-validation.txt (earlier local run)
 
-**Gaps (not hidden):** No server, domain, HTTPS or monitoring; /metrics exists in code
-
-All data is synthetic. Nothing here was fabricated; outputs are copies of real runs on 2026-11-28.
+**Gaps:** manual deploy; no staging; backups on the same disk; no external monitoring; rollback not rehearsed; public demo logins.

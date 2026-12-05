@@ -1,0 +1,15 @@
+﻿lead capture: first=201 repeat=200
+execution: live check state=succeeded attempts=1
+forecast (FastAPI container) weighted_open_total=72000.25
+VM restarted with az vm restart
+site answers login after reboot: True (attempt 1)
+up 0 minutes
+api Up 23 seconds (healthy)
+caddy Up 23 seconds
+intelligence Up 23 seconds (healthy)
+postgres Up 23 seconds (healthy)
+web Up 23 seconds (healthy)
+worker Up 23 seconds
+seeded demo data. login password for all demo users: Demo#Pass123
+Mem:           887Mi       400Mi        47Mi        10Mi       471Mi       486Mi
+Swap:          4.0Gi       158Mi       3.8Gi

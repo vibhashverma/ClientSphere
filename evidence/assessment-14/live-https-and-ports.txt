@@ -1,0 +1,12 @@
+﻿Checked from the developer PC against https://clientsphere-qfapu.eastasia.cloudapp.azure.com
+HTTP -> 308 Location=https://clientsphere-qfapu.eastasia.cloudapp.azure.com/
+HTTPS /login -> 200; HSTS=max-age=31536000; cert subject=CN=clientsphere-qfapu.eastasia.cloudapp.azure.com; issuer=CN=YE1, O=Let's Encrypt, C=US; expires=03/06/2027 01:34:19
+login -> 200; cookie flags: Max-Age=1209600; Path=/; Expires=Sat, 19 Dec 2026 21:05:04 GMT; HttpOnly; Secure; SameSite=Lax
+port 22 reachable from here: True
+port 80 reachable from here: True
+port 443 reachable from here: True
+port 3100 reachable from here: False
+port 4200 reachable from here: False
+port 5432 reachable from here: False
+port 6379 reachable from here: False
+port 8200 reachable from here: False

@@ -1,0 +1,12 @@
+
+Running 7 tests using 1 worker
+
+  ok 1 e2e\crm.spec.ts:17:5 › login validation, bad credentials and session survives reload (9.8s)
+  ok 2 e2e\crm.spec.ts:35:5 › rep sees only own records; Kanban enforces server-side transitions (4.8s)
+  ok 3 e2e\crm.spec.ts:51:5 › contact with multiple companies, edit conflict is reported (9.5s)
+  ok 4 e2e\crm.spec.ts:72:5 › support user: restricted fields hidden, no pipeline access (4.3s)
+  ok 5 e2e\crm.spec.ts:84:5 › marketing import wizard: validation report then commit (5.4s)
+  ok 6 e2e\crm.spec.ts:96:5 › manager sees team forecast with exact decimals; admin sees audit logs (4.1s)
+  ok 7 e2e\crm.spec.ts:105:5 › another tenant never sees acme data (3.1s)
+
+  7 passed (49.4s)
