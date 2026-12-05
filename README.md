@@ -2,7 +2,17 @@
 
 Enterprise CRM, sales pipeline and workflow automation platform (Project 06 assessment). Multi-tenant; Next.js UI, Express business API, FastAPI intelligence service, PostgreSQL, Postgres-backed automation worker. **All data is synthetic; integrations other than lead-capture are sandbox/mock.**
 
-**Live demo:** https://clientsphere-qfapu.eastasia.cloudapp.azure.com (public synthetic demo logins). Deployment: [docs/deployment/DEPLOYMENT.md](docs/deployment/DEPLOYMENT.md).
+## Live demo
+
+**https://clientsphere-qfapu.eastasia.cloudapp.azure.com**
+
+| Field | Value |
+|---|---|
+| Organization | `acme` |
+| Email (demo ID) | `maya@acme.test` (Sales Manager) |
+| Password | `Demo#Pass123` |
+
+This is a public demo with synthetic data only. Do not enter real personal information. Data may be reset at any time. Deployment details: [docs/deployment/DEPLOYMENT.md](docs/deployment/DEPLOYMENT.md).
 
 Honest status lives in [PROJECT_STATUS.md](PROJECT_STATUS.md) and [TODO.md](TODO.md). Read [Known limitations](#known-limitations) before relying on anything.
 
